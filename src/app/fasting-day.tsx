@@ -2,6 +2,9 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { City, Day, DEFAULT_DATE, fastingMinutes, getDay, searchCities, toMinutes } from "@/lib/prayer";
+import { clock, duration } from "@/lib/schedule";
+import { Planner } from "./planner";
+import { button, field } from "./ui";
 
 const ROWS = [
   ["Fajr", "الفجر"],
@@ -12,14 +15,7 @@ const ROWS = [
   ["Isha", "العشاء"],
 ] as const;
 
-// Times are already city-local, so format them in UTC to avoid shifting them.
-const clock = (hhmm: string) =>
-  new Date(toMinutes(hhmm) * 60_000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
-
 const place = (c: City) => [c.admin1, c.country].filter(Boolean).join(", ");
-
-const field = "h-12 w-full rounded-xl border border-line bg-raised px-4 text-base placeholder:text-muted";
-const button = "h-12 shrink-0 rounded-xl bg-dawn px-5 font-semibold text-night hover:brightness-110 disabled:opacity-60";
 
 export function FastingDay() {
   const [query, setQuery] = useState("");
@@ -107,7 +103,7 @@ export function FastingDay() {
 
         <label className="flex items-center gap-3 text-muted">
           Date
-          <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={`${field} text-ink`} />
+          <input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} className={field} />
         </label>
       </div>
 
@@ -130,14 +126,16 @@ export function FastingDay() {
                 {day.hijri && <span className="font-normal text-muted"> · {day.hijri}</span>}
               </h2>
               <p className="text-4xl font-semibold tracking-tight text-dawn tabular-nums">
-                {clock(day.times.Fajr)} – {clock(day.times.Maghrib)}
+                {clock(toMinutes(day.times.Fajr))} – {clock(toMinutes(day.times.Maghrib))}
               </p>
               <p className="text-muted">
-                Fasting window: {Math.floor(fastingMinutes(day) / 60)} h {fastingMinutes(day) % 60} min, Fajr to Maghrib
+                Fasting window: {duration(fastingMinutes(day))}, Fajr to Maghrib
               </p>
             </div>
 
-            <ul className="divide-y divide-line border-y border-line">
+            <details>
+              <summary className="min-h-11 cursor-pointer py-2 underline underline-offset-4">All prayer times</summary>
+              <ul className="divide-y divide-line border-y border-line">
               {ROWS.map(([name, arabic]) => {
                 const edge = name === "Fajr" || name === "Maghrib";
                 return (
@@ -146,17 +144,20 @@ export function FastingDay() {
                     <span lang="ar" dir="rtl" className="text-muted">
                       {arabic}
                     </span>
-                    <span className="ml-auto text-lg tabular-nums">{clock(day.times[name])}</span>
+                    <span className="ml-auto text-lg tabular-nums">{clock(toMinutes(day.times[name]))}</span>
                   </li>
                 );
               })}
             </ul>
+            </details>
             <p className="text-sm text-muted">
               Calculation: {day.method}. Times can differ slightly from your local mosque; follow the one you trust.
             </p>
           </>
         )}
       </section>
+
+      <Planner day={day} />
     </div>
   );
 }

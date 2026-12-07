@@ -7,6 +7,8 @@
 - Prayer times: AlAdhan (no key). City search: Open-Meteo geocoding (no key, non-commercial only, credit required). Both are called from the browser: no proxy route, and rate limits apply per visitor.
 - Calculation method is AlAdhan's default for the location; the app shows which one.
 - One dark theme, for night shifts and low light. Amber marks the fasting window.
+- The plan is one repeating 24-hour day. The scheduler is a pure function (`src/lib/schedule.ts`) with tests.
+- Defaults: 7 h sleep target in up to 4 blocks of at least 1 h (bed after getting home first, then night gaps); 30 min buffer around shifts; suhoor 45 min before Fajr; prayers at the first free 10 minutes of their window. These are planning defaults, not medical or religious guidance.
 
 ## AI tools used
 - Claude Code (Claude Sonnet 5.5): planning and code, with the Impeccable design skill for the interface.
