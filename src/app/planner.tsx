@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Day } from "@/lib/prayer";
 import { Block, BLOCK_LABEL, BlockKind, buildPlan, clock, duration, PROFILES } from "@/lib/schedule";
+import { DayBar } from "./day-bar";
 import { choice, field } from "./ui";
 
 export function Planner({ day }: { day?: Day }) {
@@ -18,10 +19,10 @@ export function Planner({ day }: { day?: Day }) {
   return (
     <>
       <section aria-labelledby="schedule" className="flex flex-col gap-4">
-        <h2 id="schedule" className="text-lg font-semibold">
+        <h2 id="schedule" className="sr-only">
           Your schedule
         </h2>
-        <fieldset className="flex flex-wrap gap-2">
+        <fieldset className="grid grid-cols-2 gap-2">
           <legend className="sr-only">Start from a profile</legend>
           {PROFILES.map((p) => (
             <label key={p.id} className={choice}>
@@ -41,6 +42,14 @@ export function Planner({ day }: { day?: Day }) {
           ))}
         </fieldset>
 
+      </section>
+
+      {plan && <DayBar day={day!} blocks={blocks} plan={plan} fasting={fasting} />}
+
+      <div className="flex flex-col gap-3">
+        <details>
+          <summary className="min-h-11 cursor-pointer py-2 underline underline-offset-4">Edit shifts and wake-ups</summary>
+          <div className="flex flex-col gap-3 pt-2">
         <ul className="flex flex-col gap-3">
           {blocks.map((block, i) => (
             <li key={i} className="grid grid-cols-2 gap-2">
@@ -79,18 +88,20 @@ export function Planner({ day }: { day?: Day }) {
         >
           Add a block
         </button>
+          </div>
+        </details>
 
         <label className={choice}>
           <input type="checkbox" className="accent-dawn" checked={!fasting} onChange={(e) => setFasting(!e.target.checked)} />
           I’m not fasting today
         </label>
-      </section>
+      </div>
 
       <section aria-labelledby="plan" className="flex flex-col gap-4">
         <h2 id="plan" className="text-lg font-semibold">
           Your day
         </h2>
-        {!plan && <p className="text-muted">Pick a city above to see your plan.</p>}
+        {!plan && <p className="text-muted">Your plan appears once the prayer times load.</p>}
         {plan && (
           <>
             <p className="text-muted">{duration(plan.sleepMinutes)} of sleep planned. These are suggestions; move anything that doesn’t suit you.</p>
@@ -121,6 +132,9 @@ export function Planner({ day }: { day?: Day }) {
                     <span className="font-medium">{item.label}</span>
                     {item.end !== item.start && <span className="text-muted"> until {clock(item.end)}</span>}
                     {item.note && <span className="block text-sm text-muted">{item.note}</span>}
+                    {(picked[item.label] ?? picked[item.kind]) && (
+                      <span className="block text-sm text-dawn">Your choice: {picked[item.label] ?? picked[item.kind]}</span>
+                    )}
                   </span>
                 </li>
               ))}

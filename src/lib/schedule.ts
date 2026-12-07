@@ -19,7 +19,7 @@ const b = (kind: BlockKind, start: string, end: string): Block => ({ kind, start
 export const PROFILES = [
   { id: "night", name: "Night-shift nurse", blocks: [b("commute", "18:30", "19:00"), b("shift", "19:00", "07:30"), b("commute", "07:30", "08:00")] },
   { id: "driver", name: "Driver", blocks: [b("shift", "04:00", "15:00")] },
-  { id: "rotating", name: "Rotating nurse (evenings)", blocks: [b("commute", "14:30", "15:00"), b("shift", "15:00", "23:30"), b("commute", "23:30", "00:00")] },
+  { id: "rotating", name: "Evening-rota nurse", blocks: [b("commute", "14:30", "15:00"), b("shift", "15:00", "23:30"), b("commute", "23:30", "00:00")] },
   { id: "parent", name: "New parent", blocks: ["23:00", "02:00", "05:00", "09:00", "13:00", "17:00"].map((t) => b("wake", t, t.replace(":00", ":40"))) },
 ];
 
@@ -194,3 +194,14 @@ export const duration = (minutes: number) => `${Math.floor(minutes / 60)} h ${mi
 // Times are already city-local, so format them in UTC to avoid shifting them.
 export const clock = (minutes: number) =>
   new Date(minutes * 60_000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+
+/** Where a time range sits on a bar that begins at `origin`, as [offset, size] in minutes; split if it runs off the end. */
+export function spans(start: number, end: number, origin: number): [number, number][] {
+  const offset = wrap(start - origin);
+  const size = length(start, end);
+  if (offset + size <= DAY) return [[offset, size]];
+  return [
+    [offset, DAY - offset],
+    [0, offset + size - DAY],
+  ];
+}

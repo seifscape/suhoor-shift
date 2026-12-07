@@ -17,18 +17,20 @@ const ROWS = [
 
 const place = (c: City) => [c.admin1, c.country].filter(Boolean).join(", ");
 
+// Preloaded so a first visit shows a finished plan.
+const EXAMPLE: City = { id: 4990510, name: "Dearborn", admin1: "Michigan", country: "United States", latitude: 42.32226, longitude: -83.17631, timezone: "America/Detroit" };
+
 export function FastingDay() {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState<{ busy?: boolean; cities?: City[]; failed?: boolean }>({});
-  const [city, setCity] = useState<City>();
+  const [city, setCity] = useState<City>(EXAMPLE);
   const [date, setDate] = useState(DEFAULT_DATE);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; day?: Day }>();
 
-  const key = city && `${city.id}|${date}|${attempt}`;
+  const key = `${city.id}|${date}|${attempt}`;
 
   useEffect(() => {
-    if (!city || !key) return;
     let stale = false;
     getDay(city, date).then(
       (day) => !stale && setResult({ key, day }),
@@ -50,11 +52,11 @@ export function FastingDay() {
     }
   }
 
-  const loading = key !== undefined && result?.key !== key;
+  const loading = result?.key !== key;
   const day = !loading ? result?.day : undefined;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <form onSubmit={onSearch} className="flex gap-2">
           <label htmlFor="city" className="sr-only">
@@ -75,6 +77,8 @@ export function FastingDay() {
             {search.busy ? "Searching…" : "Search"}
           </button>
         </form>
+
+        {city === EXAMPLE && <p className="text-sm text-muted">Showing Dearborn, Michigan as an example. Search to use your city.</p>}
 
         <div aria-live="polite">
           {search.failed && <p className="text-warn">City search didn’t respond. Check your connection and search again.</p>}
@@ -108,9 +112,8 @@ export function FastingDay() {
       </div>
 
       <section aria-live="polite" aria-busy={loading} className="flex flex-col gap-5">
-        {!city && <p className="text-muted">Search for your city to see when the fast starts and ends.</p>}
-        {loading && <p className="text-muted">Getting times for {city?.name}…</p>}
-        {city && !loading && !day && (
+        {loading && <p className="text-muted">Getting times for {city.name}…</p>}
+        {!loading && !day && (
           <div className="flex flex-col items-start gap-3">
             <p className="text-warn">Couldn’t get prayer times for {city.name} on this date.</p>
             <button type="button" onClick={() => setAttempt((n) => n + 1)} className={button}>
@@ -118,7 +121,7 @@ export function FastingDay() {
             </button>
           </div>
         )}
-        {city && day && (
+        {day && (
           <>
             <div className="flex flex-col gap-1">
               <h2 className="text-lg font-semibold text-balance">
@@ -149,10 +152,10 @@ export function FastingDay() {
                 );
               })}
             </ul>
-            </details>
-            <p className="text-sm text-muted">
+            <p className="pt-2 text-sm text-muted">
               Calculation: {day.method}. Times can differ slightly from your local mosque; follow the one you trust.
             </p>
+            </details>
           </>
         )}
       </section>

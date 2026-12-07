@@ -4,7 +4,7 @@ const link = "underline underline-offset-4 hover:text-ink";
 
 export default function Home() {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 py-8">
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Suhoor Shift</h1>
         <p className="text-muted">A realistic Ramadan day for night shifts, long drives, rotating rotas and new parents.</p>

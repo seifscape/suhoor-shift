@@ -8,7 +8,12 @@
   --color-ink: oklch(0.95 0.012 250);
   --color-muted: oklch(0.76 0.032 260);
   --color-dawn: oklch(0.83 0.125 78);
-  --color-warn: oklch(0.78 0.12 30);
+  --color-warn: oklch(0.7 0.19 25);
+  --color-shift: oklch(0.68 0.035 255);
+  --color-wake: oklch(0.74 0.11 350);
+  --color-sleep: oklch(0.64 0.14 285);
+  --color-food: oklch(0.8 0.13 155);
+  --color-water: oklch(0.8 0.11 220);
 }
 
 @theme inline {
