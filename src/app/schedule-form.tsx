@@ -24,7 +24,11 @@ export function ScheduleForm({ city, date, day, loading }: { city: City; date: s
   const sheet = useRef<HTMLDialogElement>(null);
   const [clashes, setClashes] = useState<Conflict[]>([]);
 
-  const open = (picks: Picks) => router.push(`/plan#${encodePlan({ city, date, blocks, fasting, picks })}`);
+  function open(picks: Picks) {
+    // Next.js hides this page instead of removing it, so an open modal would keep the plan page frozen.
+    sheet.current?.close();
+    router.push(`/plan#${encodePlan({ city, date, blocks, fasting, picks })}`);
+  }
 
   const edit = (index: number, change: Partial<Block>) =>
     setBlocks((all) => all.map((x, i) => (i === index ? { ...x, ...change } : x)));

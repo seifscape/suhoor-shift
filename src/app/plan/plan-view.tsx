@@ -122,7 +122,8 @@ export function PlanView({ shared }: { shared?: { id: string; input: PlanInput }
 
           <AddToCalendar plan={plan} input={input} />
 
-          <Share input={input} savedId={shared?.id} />
+          {/* a new plan must not show the previous plan’s link */}
+          <Share key={shared?.id ?? hash} input={input} savedId={shared?.id} />
 
           <div className="flex flex-col print:hidden">
             <Fridge fasting={input.fasting} />
