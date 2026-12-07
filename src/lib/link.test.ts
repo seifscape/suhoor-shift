@@ -7,10 +7,16 @@ const input: PlanInput = {
   date: "2027-02-08",
   blocks: [{ kind: "shift", start: "19:00", end: "07:30" }],
   fasting: false,
+  picks: { Isha: "Pray in a 10-minute gap" },
 };
 
 test("a plan survives the round trip through a link", () => {
   assert.deepEqual(decodePlan(`#${encodePlan(input)}`), input);
+});
+
+test("choices the app never offered are dropped", () => {
+  const hash = `#${encodePlan({ ...input, picks: { Isha: "buy my thing", iftar: "Break fast, then pray in a 10-minute gap" } })}`;
+  assert.deepEqual(decodePlan(hash)!.picks, { iftar: "Break fast, then pray in a 10-minute gap" });
 });
 
 test("tampered or broken links are rejected", () => {

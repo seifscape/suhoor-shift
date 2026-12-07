@@ -14,6 +14,11 @@
 - The finished plan opens on its own page (`/plan`) as cards. Its inputs travel after the `#` in the URL, so they are not sent to a server, and are validated on reading.
 - Meal ideas call any OpenAI-style chat endpoint with `fetch`, so the model provider is a setting and no SDK is needed. Output is checked for shape; failures fall back to deterministic rules.
 - Nutrients: a small table copied from USDA FoodData Central (SR Legacy, public domain), with a live lookup for other foods when `USDA_API_KEY` is set.
+- Shared plans live in Neon Postgres. Only the plan inputs, including chosen options, are stored; the delete token is kept hashed, and the token itself stays in the creator's browser. Shared pages are marked no-index.
+- Counts are daily totals per action and `?ref=` source: no IPs, cookies or visitor ids.
+- Without a database, share links carry the plan after the `#` and counting is off.
+- "Save" is the browser's print-to-PDF with a light print style; no image library.
+- Clashes are asked one at a time in a bottom sheet before the plan opens; the plan page only lists the answers.
 
 ## AI tools used
 - Claude Code (Claude Sonnet 5.5): planning and code, with the Impeccable design skill for the interface.

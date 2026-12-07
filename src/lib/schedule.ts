@@ -23,6 +23,15 @@ export const PROFILES = [
   { id: "parent", name: "New parent", blocks: ["23:00", "02:00", "05:00", "09:00", "13:00", "17:00"].map((t) => b("wake", t, t.replace(":00", ":40"))) },
 ];
 
+export const OPTIONS = {
+  suhoor: ["Pack suhoor and eat it on shift", "Take a 15-minute break before Fajr"],
+  iftar: ["Break fast on shift with water and something ready to eat", "Break fast, then pray in a 10-minute gap"],
+  pullOver: "Pull over safely before breaking the fast",
+  prayer: ["Pray in a 10-minute gap", "Agree a break time with a coworker beforehand"],
+  sleep: ["Add a short nap on a break", "Ask someone to cover one block", "Plan a catch-up on your next day off"],
+};
+export const ALL_OPTIONS = new Set(Object.values(OPTIONS).flat());
+
 export type ItemKind = "suhoor" | "iftar" | "meal" | "prayer" | "sleep" | "water" | "rest";
 export type Item = { kind: ItemKind; label: string; start: number; end: number; note?: string };
 export type Conflict = { id: string; title: string; options: string[] };
@@ -94,15 +103,8 @@ export function buildPlan(day: Day, blocks: Block[], fasting: boolean): Plan {
   }
 
   if (fasting) {
-    meal("suhoor", "Suhoor", wrap(t.Fajr - SUHOOR), SUHOOR, [
-      "Pack suhoor and eat it on shift",
-      "Take a 15-minute break before Fajr",
-    ]);
-    meal("iftar", "Iftar", t.Maghrib, MEAL, [
-      "Break fast on shift with water and something ready to eat",
-      "Break fast, then pray in a 10-minute gap",
-      ...(overlaps(driving, t.Maghrib, MEAL) ? ["Pull over safely before breaking the fast"] : []),
-    ]);
+    meal("suhoor", "Suhoor", wrap(t.Fajr - SUHOOR), SUHOOR, OPTIONS.suhoor);
+    meal("iftar", "Iftar", t.Maghrib, MEAL, [...OPTIONS.iftar, ...(overlaps(driving, t.Maghrib, MEAL) ? [OPTIONS.pullOver] : [])]);
   }
 
   const windows = [
@@ -121,7 +123,7 @@ export function buildPlan(day: Day, blocks: Block[], fasting: boolean): Plan {
       conflicts.push({
         id: name,
         title: `${name} falls entirely within ${where(from, length(from, to))}`,
-        options: ["Pray in a 10-minute gap", "Agree a break time with a coworker beforehand"],
+        options: OPTIONS.prayer,
       });
     } else if (free !== from) note = "When you're free";
     items.push({ kind: "prayer", label: name, start, end: wrap(start + PRAYER), note });
@@ -153,7 +155,7 @@ export function buildPlan(day: Day, blocks: Block[], fasting: boolean): Plan {
     conflicts.push({
       id: "sleep",
       title: `Only ${duration(sleepMinutes)} of sleep fits today`,
-      options: ["Add a short nap on a break", "Ask someone to cover one block", "Plan a catch-up on your next day off"],
+      options: OPTIONS.sleep,
     });
   }
 

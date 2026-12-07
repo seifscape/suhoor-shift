@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
-import { decodePlan } from "@/lib/link";
+import { useEffect, useSyncExternalStore } from "react";
+import { decodePlan, type PlanInput } from "@/lib/link";
 import { fastingMinutes, toMinutes, type Day } from "@/lib/prayer";
 import { buildPlan, clock, duration, type Item } from "@/lib/schedule";
 import { DayDial } from "../day-dial";
-import { button, choice } from "../ui";
+import { button } from "../ui";
+import { track } from "../track";
 import { useDay } from "../use-day";
 import { Fridge } from "./fridge";
+import { Share } from "./share";
 
 const card = "rounded-2xl bg-raised p-4";
 
@@ -31,18 +33,28 @@ function parts(items: Item[], day: Day, fasting: boolean) {
     .filter((group) => group.items.length);
 }
 
-export function PlanView() {
+export function PlanView({ shared }: { shared?: { id: string; input: PlanInput } }) {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash, () => null);
-  const input = hash === null ? undefined : decodePlan(hash);
+  const input = shared?.input ?? (hash === null ? undefined : decodePlan(hash));
   const { day, loading, retry } = useDay(input?.city, input?.date);
-  const [picked, setPicked] = useState<Record<string, string>>({});
+  const picked = input?.picks ?? {};
 
   const plan = input && day ? buildPlan(day, input.blocks, input.fasting) : undefined;
+
+  // A plan someone built counts as "plan"; opening a link someone sent counts as "shared_view".
+  const sharedId = shared?.id;
+  const ready = !!plan;
+  useEffect(() => {
+    if (!ready) return;
+    if (sharedId) track("shared_view", `view:${sharedId}`);
+    else if (new URLSearchParams(window.location.search).get("ref") === "share") track("shared_view", `view:${hash}`);
+    else track("plan", `plan:${hash}`);
+  }, [ready, sharedId, hash]);
 
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-5">
       <Link href="/" className="flex min-h-11 items-center self-start underline underline-offset-4">
-        Back to my schedule
+        {shared ? "Plan my own day" : "Back to my schedule"}
       </Link>
       <h1 className="text-2xl font-semibold tracking-tight">Your Ramadan day</h1>
 
@@ -75,52 +87,43 @@ export function PlanView() {
 
           <DayDial day={day} blocks={input.blocks} plan={plan} fasting={input.fasting} />
 
-          {plan.conflicts.map((c) => (
-            <fieldset key={c.id} className={`${card} border border-warn`}>
-              <legend className="sr-only">{c.title}</legend>
-              <p aria-hidden className="pb-3 font-semibold text-balance text-warn">
-                {c.title}
-              </p>
-              <div className="flex flex-col gap-2">
-                {c.options.map((option) => (
-                  <label key={option} className={choice}>
-                    <input
-                      type="radio"
-                      name={`conflict-${c.id}`}
-                      className="accent-dawn"
-                      checked={picked[c.id] === option}
-                      onChange={() => setPicked((all) => ({ ...all, [c.id]: option }))}
-                    />
-                    {option}
-                  </label>
+          {!!plan.conflicts.length && (
+            <section className={card}>
+              <h2 className="pb-1 text-lg font-semibold">Where work gets in the way</h2>
+              <ul className="divide-y divide-line">
+                {plan.conflicts.map((c) => (
+                  <li key={c.id} className="py-3">
+                    <p>{c.title}</p>
+                    <p className={`text-sm ${picked[c.id] ? "text-dawn" : "text-muted"}`}>{picked[c.id] ?? `Not decided. Option: ${c.options[0]}`}</p>
+                  </li>
                 ))}
-              </div>
-            </fieldset>
-          ))}
+              </ul>
+            </section>
+          )}
 
           {parts(plan.items, day, input.fasting).map((group) => (
             <section key={group.title} className={card}>
               <h2 className="pb-1 text-lg font-semibold">{group.title}</h2>
               <ol className="divide-y divide-line">
-                {group.items.map((item) => {
-                  const choiceMade = picked[item.label] ?? picked[item.kind];
-                  return (
-                    <li key={`${item.kind}-${item.label}-${item.start}`} className="grid grid-cols-[5rem_1fr] gap-3 py-3">
-                      <span className="tabular-nums">{clock(item.start)}</span>
-                      <span>
-                        <span className="font-medium">{item.label}</span>
-                        {item.end !== item.start && <span className="text-muted"> until {clock(item.end)}</span>}
-                        {item.note && <span className="block text-sm text-muted">{item.note}</span>}
-                        {choiceMade && <span className="block text-sm text-dawn">Your choice: {choiceMade}</span>}
-                      </span>
-                    </li>
-                  );
-                })}
+                {group.items.map((item) => (
+                  <li key={`${item.kind}-${item.label}-${item.start}`} className="grid grid-cols-[5rem_1fr] gap-3 py-3">
+                    <span className="tabular-nums">{clock(item.start)}</span>
+                    <span>
+                      <span className="font-medium">{item.label}</span>
+                      {item.end !== item.start && <span className="text-muted"> until {clock(item.end)}</span>}
+                      {item.note && <span className="block text-sm text-muted">{item.note}</span>}
+                    </span>
+                  </li>
+                ))}
               </ol>
             </section>
           ))}
 
-          <Fridge fasting={input.fasting} />
+          <Share input={input} savedId={shared?.id} />
+
+          <div className="flex flex-col print:hidden">
+            <Fridge fasting={input.fasting} />
+          </div>
         </>
       )}
 

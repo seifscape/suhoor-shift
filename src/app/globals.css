@@ -38,3 +38,28 @@ body {
   outline: 2px solid var(--color-dawn);
   outline-offset: 2px;
 }
+
+/* Paper: light ground, dark ink, same hues. */
+@media print {
+  :root {
+    color-scheme: light;
+    --color-night: oklch(0.96 0.005 250);
+    --color-raised: oklch(1 0 0);
+    --color-line: oklch(0.82 0.02 260);
+    --color-ink: oklch(0.2 0.035 265);
+    --color-muted: oklch(0.42 0.035 260);
+    /* darker so it reads on paper, both as text and behind the light card text */
+    --color-dawn: oklch(0.52 0.11 65);
+    --color-warn: oklch(0.5 0.18 25);
+  }
+  body {
+    background: white;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  figure,
+  section,
+  fieldset {
+    break-inside: avoid;
+  }
+}

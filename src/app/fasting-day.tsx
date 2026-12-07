@@ -151,7 +151,7 @@ export function FastingDay() {
         )}
       </section>
 
-      <ScheduleForm city={city} date={date} />
+      <ScheduleForm city={city} date={date} day={day} loading={loading} />
     </div>
   );
 }

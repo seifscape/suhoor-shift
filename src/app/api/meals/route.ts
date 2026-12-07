@@ -1,21 +1,8 @@
+import { limiter } from "@/lib/limit";
 import { fallbackIdeas, parseIdeas, parseIngredients, tableNutrients, type Idea, type Meal, type Nutrients } from "@/lib/meals";
 
-// shortcut: counters live in one server instance's memory, so limits are approximate; move to the database if abused.
-const hits = new Map<string, number[]>();
-let today = { date: "", count: 0 };
-
-/** Over the limit, callers still get built-in ideas; only the paid or quota-bound services are skipped. */
-function allowed(ip: string) {
-  const now = Date.now();
-  const date = new Date(now).toISOString().slice(0, 10);
-  if (today.date !== date) today = { date, count: 0 };
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 10 * 60_000);
-  if (recent.length >= 8 || today.count >= 300) return false;
-  if (hits.size > 5000) hits.clear();
-  hits.set(ip, [...recent, now]);
-  today.count++;
-  return true;
-}
+// Over the limit, callers still get built-in ideas; only the paid or quota-bound services are skipped.
+const allowed = limiter(8, 300);
 
 /** Any OpenAI-style chat endpoint: Google AI Studio, NVIDIA NIM, Anthropic and others. */
 async function modelIdeas(ingredients: string[], meal: Meal): Promise<Idea[] | null> {
@@ -77,7 +64,7 @@ export async function POST(request: Request) {
   const meal: Meal = body?.meal === "iftar" || body?.meal === "meal" ? body.meal : "suhoor";
   if (!ingredients.length) return Response.json({ error: "Type at least one ingredient." }, { status: 400 });
 
-  const live = allowed(request.headers.get("x-forwarded-for")?.split(",")[0] ?? "local");
+  const live = allowed(request);
   const [fromModel, found] = await Promise.all([
     live ? modelIdeas(ingredients, meal) : null,
     Promise.all(ingredients.map((i) => nutrients(i, live))),

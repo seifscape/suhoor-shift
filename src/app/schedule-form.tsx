@@ -1,16 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { encodePlan } from "@/lib/link";
-import type { City } from "@/lib/prayer";
-import { Block, BLOCK_LABEL, BlockKind, PROFILES } from "@/lib/schedule";
+import { useEffect, useRef, useState } from "react";
+import { encodePlan, type Picks } from "@/lib/link";
+import type { City, Day } from "@/lib/prayer";
+import { Block, BLOCK_LABEL, BlockKind, buildPlan, Conflict, PROFILES } from "@/lib/schedule";
+import { ClashSheet } from "./clash-sheet";
 import { button, choice, field } from "./ui";
 
 // Survives moving to the plan page and back; a reload starts fresh.
 let draft: { profile: string; blocks: Block[]; fasting: boolean } | undefined;
 
-export function ScheduleForm({ city, date }: { city: City; date: string }) {
+export function ScheduleForm({ city, date, day, loading }: { city: City; date: string; day?: Day; loading: boolean }) {
   const router = useRouter();
   const [profile, setProfile] = useState(draft?.profile ?? PROFILES[0].id);
   const [blocks, setBlocks] = useState<Block[]>(draft?.blocks ?? PROFILES[0].blocks);
@@ -20,16 +21,26 @@ export function ScheduleForm({ city, date }: { city: City; date: string }) {
     draft = { profile, blocks, fasting };
   }, [profile, blocks, fasting]);
 
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [clashes, setClashes] = useState<Conflict[]>([]);
+
+  const open = (picks: Picks) => router.push(`/plan#${encodePlan({ city, date, blocks, fasting, picks })}`);
+
   const edit = (index: number, change: Partial<Block>) =>
     setBlocks((all) => all.map((x, i) => (i === index ? { ...x, ...change } : x)));
 
   return (
+    <>
     <form
       aria-labelledby="schedule"
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
-        router.push(`/plan#${encodePlan({ city, date, blocks, fasting })}`);
+        // Without prayer times the plan page shows its own retry; with clashes, ask first.
+        const found = day ? buildPlan(day, blocks, fasting).conflicts : [];
+        if (!found.length) return open({});
+        setClashes(found);
+        sheet.current?.showModal();
       }}
     >
       <h2 id="schedule" className="text-lg font-semibold">
@@ -104,9 +115,11 @@ export function ScheduleForm({ city, date }: { city: City; date: string }) {
         I’m not fasting today
       </label>
 
-      <button type="submit" className={`${button} mt-2 h-14 text-lg`}>
+      <button type="submit" disabled={loading} className={`${button} mt-2 h-14 text-lg`}>
         See my day
       </button>
     </form>
+    <ClashSheet ref={sheet} clashes={clashes} onDone={open} />
+    </>
   );
 }
