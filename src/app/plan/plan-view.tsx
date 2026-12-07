@@ -9,6 +9,7 @@ import { DayDial } from "../day-dial";
 import { button } from "../ui";
 import { track } from "../track";
 import { useDay } from "../use-day";
+import { AddToCalendar } from "./add-to-calendar";
 import { Fridge } from "./fridge";
 import { Share } from "./share";
 
@@ -118,6 +119,8 @@ export function PlanView({ shared }: { shared?: { id: string; input: PlanInput }
               </ol>
             </section>
           ))}
+
+          <AddToCalendar plan={plan} input={input} />
 
           <Share input={input} savedId={shared?.id} />
 

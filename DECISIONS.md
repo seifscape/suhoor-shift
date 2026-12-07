@@ -19,6 +19,7 @@
 - Without a database, share links carry the plan after the `#` and counting is off.
 - "Save" is the browser's print-to-PDF with a light print style; no image library.
 - Clashes are asked one at a time in a bottom sheet before the plan opens; the plan page only lists the answers.
+- Calendar: an `.ics` file built in the browser (no calendar sign-in or API). One planned day only, because prayer times move daily. Alerts come from the person's own calendar app, not push notifications.
 
 ## AI tools used
 - Claude Code (Claude Sonnet 5.5): planning and code, with the Impeccable design skill for the interface.
