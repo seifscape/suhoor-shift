@@ -12,8 +12,6 @@
   --color-shift: oklch(0.68 0.035 255);
   --color-wake: oklch(0.74 0.11 350);
   --color-sleep: oklch(0.64 0.14 285);
-  --color-food: oklch(0.8 0.13 155);
-  --color-water: oklch(0.8 0.11 220);
 }
 
 @theme inline {
