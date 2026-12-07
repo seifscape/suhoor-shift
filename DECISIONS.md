@@ -12,6 +12,8 @@
 - The day bar is plain HTML and CSS (no chart library): four labelled lanes with the fasting window behind them. The list below is its text equivalent.
 - A first visit shows Dearborn, Michigan, labelled as an example, so a plan is visible with no input.
 - The finished plan opens on its own page (`/plan`) as cards. Its inputs travel after the `#` in the URL, so they are not sent to a server, and are validated on reading.
+- Meal ideas call any OpenAI-style chat endpoint with `fetch`, so the model provider is a setting and no SDK is needed. Output is checked for shape; failures fall back to deterministic rules.
+- Nutrients: a small table copied from USDA FoodData Central (SR Legacy, public domain), with a live lookup for other foods when `USDA_API_KEY` is set.
 
 ## AI tools used
 - Claude Code (Claude Sonnet 5.5): planning and code, with the Impeccable design skill for the interface.

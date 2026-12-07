@@ -8,6 +8,7 @@ import { buildPlan, clock, duration, type Item } from "@/lib/schedule";
 import { DayBar } from "../day-bar";
 import { button, choice } from "../ui";
 import { useDay } from "../use-day";
+import { Fridge } from "./fridge";
 
 const card = "rounded-2xl bg-raised p-4";
 
@@ -118,6 +119,8 @@ export function PlanView() {
               </ol>
             </section>
           ))}
+
+          <Fridge fasting={input.fasting} />
         </>
       )}
 

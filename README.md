@@ -14,6 +14,12 @@ npm run dev
 
 Open http://localhost:3000.
 
+## Meal ideas
+
+Set `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL` (see `.env.example`). Without them, or if the model fails or a limit is hit, the app uses built-in rules.
+
+Spend and quota: set a spending cap or stay on a no-billing key at your provider. The app limits each visitor to 8 requests in 10 minutes and 300 a day, counted per server instance, so treat it as a brake and not a hard cap.
+
 ## Deploy
 
 1. Push to GitHub.
