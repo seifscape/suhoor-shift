@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { decodePlan } from "@/lib/link";
 import { fastingMinutes, toMinutes, type Day } from "@/lib/prayer";
 import { buildPlan, clock, duration, type Item } from "@/lib/schedule";
-import { DayBar } from "../day-bar";
+import { DayDial } from "../day-dial";
 import { button, choice } from "../ui";
 import { useDay } from "../use-day";
 import { Fridge } from "./fridge";
@@ -73,7 +73,7 @@ export function PlanView() {
             </p>
           </section>
 
-          <DayBar day={day} blocks={input.blocks} plan={plan} fasting={input.fasting} />
+          <DayDial day={day} blocks={input.blocks} plan={plan} fasting={input.fasting} />
 
           {plan.conflicts.map((c) => (
             <fieldset key={c.id} className={`${card} border border-warn`}>

@@ -9,7 +9,7 @@
 - One dark theme, for night shifts and low light. Amber marks the fasting window.
 - The plan is one repeating 24-hour day. The scheduler is a pure function (`src/lib/schedule.ts`) with tests.
 - Defaults: 7 h sleep target in up to 4 blocks of at least 1 h (bed after getting home first, then night gaps); 30 min buffer around shifts; suhoor 45 min before Fajr; prayers at the first free 10 minutes of their window. These are planning defaults, not medical or religious guidance.
-- The day bar is plain HTML and CSS (no chart library): one track for work and sleep, a thin amber line for the fast, prayer ticks, and prayer times in their own row so labels never collide. Food and water are in the cards below.
+- The day view is a 24-hour dial in plain SVG (no chart library): fasting arc outside, work and sleep ring inside, prayer dots, and prayer times in a row below. It replaced a horizontal bar that read as cluttered.
 - A first visit shows Dearborn, Michigan, labelled as an example, so a plan is visible with no input.
 - The finished plan opens on its own page (`/plan`) as cards. Its inputs travel after the `#` in the URL, so they are not sent to a server, and are validated on reading.
 - Meal ideas call any OpenAI-style chat endpoint with `fetch`, so the model provider is a setting and no SDK is needed. Output is checked for shape; failures fall back to deterministic rules.

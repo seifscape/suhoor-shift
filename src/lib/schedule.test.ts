@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { toMinutes, type Day } from "./prayer.ts";
-import { buildPlan, PROFILES, SLEEP_TARGET, spans, type Block, type Plan } from "./schedule.ts";
+import { buildPlan, PROFILES, SLEEP_TARGET, type Block, type Plan } from "./schedule.ts";
 
 // Dearborn, 1 Ramadan 1448
 const day: Day = { method: "ISNA", times: { Fajr: "06:20", Sunrise: "07:38", Dhuhr: "12:47", Asr: "15:31", Maghrib: "17:56", Isha: "19:15" } };
@@ -80,9 +80,4 @@ test("a day with no free time reports no sleep instead of failing", () => {
 
 test("no blocks: no clashes", () => {
   assert.deepEqual(buildPlan(day, [], true).conflicts, []);
-});
-
-test("a range running off the end of the bar is split in two", () => {
-  assert.deepEqual(spans(toMinutes("23:00"), toMinutes("01:00"), 0), [[1380, 60], [0, 60]]);
-  assert.deepEqual(spans(toMinutes("06:00"), toMinutes("07:00"), toMinutes("05:00")), [[60, 60]]);
 });

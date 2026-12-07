@@ -194,14 +194,3 @@ export const duration = (minutes: number) => `${Math.floor(minutes / 60)} h ${mi
 // Times are already city-local, so format them in UTC to avoid shifting them.
 export const clock = (minutes: number) =>
   new Date(minutes * 60_000).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
-
-/** Where a time range sits on a bar that begins at `origin`, as [offset, size] in minutes; split if it runs off the end. */
-export function spans(start: number, end: number, origin: number): [number, number][] {
-  const offset = wrap(start - origin);
-  const size = length(start, end);
-  if (offset + size <= DAY) return [[offset, size]];
-  return [
-    [offset, DAY - offset],
-    [0, offset + size - DAY],
-  ];
-}

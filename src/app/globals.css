@@ -9,7 +9,8 @@
   --color-muted: oklch(0.76 0.032 260);
   --color-dawn: oklch(0.83 0.125 78);
   --color-warn: oklch(0.7 0.19 25);
-  --color-shift: oklch(0.68 0.035 255);
+  --color-shift: oklch(0.74 0.06 240);
+  --color-commute: oklch(0.52 0.04 255);
   --color-wake: oklch(0.74 0.11 350);
   --color-sleep: oklch(0.64 0.14 285);
 }
