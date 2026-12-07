@@ -7,7 +7,7 @@ export default function Home() {
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 py-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Suhoor Shift</h1>
-        <p className="text-muted">A realistic Ramadan day for night shifts, long drives, rotating rotas and new parents.</p>
+        <p className="text-muted">Plans your Ramadan day (suhoor, prayers, sleep and iftar) around night shifts, long drives and baby wake-ups.</p>
       </header>
 
       <FastingDay />

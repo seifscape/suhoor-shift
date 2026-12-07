@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { City, Day, DEFAULT_DATE, fastingMinutes, getDay, searchCities, toMinutes } from "@/lib/prayer";
+import { City, DEFAULT_DATE, fastingMinutes, searchCities, toMinutes } from "@/lib/prayer";
 import { clock, duration } from "@/lib/schedule";
-import { Planner } from "./planner";
+import { ScheduleForm } from "./schedule-form";
 import { button, field } from "./ui";
+import { useDay } from "./use-day";
 
 const ROWS = [
   ["Fajr", "الفجر"],
@@ -17,29 +18,22 @@ const ROWS = [
 
 const place = (c: City) => [c.admin1, c.country].filter(Boolean).join(", ");
 
-// Preloaded so a first visit shows a finished plan.
+// Preloaded so a first visit needs no typing.
 const EXAMPLE: City = { id: 4990510, name: "Dearborn", admin1: "Michigan", country: "United States", latitude: 42.32226, longitude: -83.17631, timezone: "America/Detroit" };
+
+// Survives moving to the plan page and back.
+let chosen: { city: City; date: string } | undefined;
 
 export function FastingDay() {
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState<{ busy?: boolean; cities?: City[]; failed?: boolean }>({});
-  const [city, setCity] = useState<City>(EXAMPLE);
-  const [date, setDate] = useState(DEFAULT_DATE);
-  const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<{ key: string; day?: Day }>();
-
-  const key = `${city.id}|${date}|${attempt}`;
+  const [city, setCity] = useState<City>(chosen?.city ?? EXAMPLE);
+  const [date, setDate] = useState(chosen?.date ?? DEFAULT_DATE);
+  const { day, loading, retry } = useDay(city, date);
 
   useEffect(() => {
-    let stale = false;
-    getDay(city, date).then(
-      (day) => !stale && setResult({ key, day }),
-      () => !stale && setResult({ key }),
-    );
-    return () => {
-      stale = true;
-    };
-  }, [city, date, key]);
+    chosen = { city, date };
+  }, [city, date]);
 
   async function onSearch(event: FormEvent) {
     event.preventDefault();
@@ -51,9 +45,6 @@ export function FastingDay() {
       setSearch({ failed: true });
     }
   }
-
-  const loading = result?.key !== key;
-  const day = !loading ? result?.day : undefined;
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,7 +69,7 @@ export function FastingDay() {
           </button>
         </form>
 
-        {city === EXAMPLE && <p className="text-sm text-muted">Showing Dearborn, Michigan as an example. Search to use your city.</p>}
+        {city.id === EXAMPLE.id && <p className="text-sm text-muted">Showing Dearborn, Michigan as an example. Search to use your city.</p>}
 
         <div aria-live="polite">
           {search.failed && <p className="text-warn">City search didn’t respond. Check your connection and search again.</p>}
@@ -116,7 +107,7 @@ export function FastingDay() {
         {!loading && !day && (
           <div className="flex flex-col items-start gap-3">
             <p className="text-warn">Couldn’t get prayer times for {city.name} on this date.</p>
-            <button type="button" onClick={() => setAttempt((n) => n + 1)} className={button}>
+            <button type="button" onClick={retry} className={button}>
               Try again
             </button>
           </div>
@@ -160,7 +151,7 @@ export function FastingDay() {
         )}
       </section>
 
-      <Planner day={day} />
+      <ScheduleForm city={city} date={date} />
     </div>
   );
 }

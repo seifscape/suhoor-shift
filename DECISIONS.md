@@ -11,6 +11,7 @@
 - Defaults: 7 h sleep target in up to 4 blocks of at least 1 h (bed after getting home first, then night gaps); 30 min buffer around shifts; suhoor 45 min before Fajr; prayers at the first free 10 minutes of their window. These are planning defaults, not medical or religious guidance.
 - The day bar is plain HTML and CSS (no chart library): four labelled lanes with the fasting window behind them. The list below is its text equivalent.
 - A first visit shows Dearborn, Michigan, labelled as an example, so a plan is visible with no input.
+- The finished plan opens on its own page (`/plan`) as cards. Its inputs travel after the `#` in the URL, so they are not sent to a server, and are validated on reading.
 
 ## AI tools used
 - Claude Code (Claude Sonnet 5.5): planning and code, with the Impeccable design skill for the interface.

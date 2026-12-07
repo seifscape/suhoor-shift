@@ -9,7 +9,7 @@ const geistSans = Geist({
 
 export const metadata: Metadata = {
   title: "Suhoor Shift",
-  description: "A realistic Ramadan day for irregular schedules.",
+  description: "Plans your Ramadan day (suhoor, prayers, sleep and iftar) around night shifts, long drives and baby wake-ups.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

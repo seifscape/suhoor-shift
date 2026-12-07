@@ -1,6 +1,6 @@
 # Suhoor Shift
 
-A Ramadan day planner for irregular schedules. Built for BuildGood (Productivity track).  Live: https://suhoor-shift.vercel.app
+Plans your Ramadan day (suhoor, prayers, sleep and iftar) around night shifts, long drives and baby wake-ups. Built for BuildGood (Productivity track).  Live: https://suhoor-shift.vercel.app
 
 A planning aid, not medical advice or a religious ruling.
 
